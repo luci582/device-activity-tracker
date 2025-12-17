@@ -4,8 +4,21 @@ import { Login } from './components/Login';
 import { Dashboard } from './components/Dashboard';
 
 // Create socket with autoConnect disabled so we can add listeners before connecting
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
-export const socket: Socket = io(API_URL, { autoConnect: false });
+// Use dynamic URL based on current hostname to support access from other devices
+const getApiUrl = (): string => {
+    // If env var is set and not localhost, use it
+    const envUrl = process.env.REACT_APP_API_URL;
+    if (envUrl && !envUrl.includes('localhost')) {
+        return envUrl;
+    }
+    // Otherwise, derive from current location to support LAN access
+    const protocol = window.location.protocol;
+    const hostname = window.location.hostname;
+    const port = process.env.REACT_APP_API_PORT || '3001';
+    return `${protocol}//${hostname}:${port}`;
+};
+
+export const socket: Socket = io(getApiUrl(), { autoConnect: false });
 
 export type Platform = 'whatsapp' | 'signal';
 

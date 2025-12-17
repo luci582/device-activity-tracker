@@ -1,14 +1,22 @@
 import { execSync } from 'child_process';
+import { mkdirSync } from 'fs';
 import os from 'os';
 import path from 'path';
 
 const CONTAINER_NAME = 'signal-api';
-const IMAGE_NAME = 'bbernhard/signal-cli-rest-api';
+const IMAGE_NAME = 'docker.io/bbernhard/signal-cli-rest-api';
 const PORT = 8080;
 
 // Cross-platform path to local share
 const hostVolPath = path.join(os.homedir(), '.local', 'share', 'signal-api');
 const containerVolPath = '/home/.local/share/signal-cli';
+
+// Ensure the volume directory exists
+try {
+  mkdirSync(hostVolPath, { recursive: true });
+} catch (e) {
+  // Directory may already exist
+}
 
 try {
   // 1. First, check if Docker is actually running

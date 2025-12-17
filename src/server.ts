@@ -173,7 +173,7 @@ async function startSignalLinking() {
     console.log('[SIGNAL] Starting device linking...');
 
     try {
-        // Check if the QR endpoint is available
+        // Check if the QR endpoint is available and fetch the QR image
         const response = await fetch(`${SIGNAL_API_URL}/v1/qrcodelink?device_name=activity-tracker`);
         if (!response.ok) {
             console.log('[SIGNAL] Failed to start linking:', response.status);
@@ -181,10 +181,13 @@ async function startSignalLinking() {
             return;
         }
 
-        // signal-cli-rest-api returns the QR code as a PNG image directly
-        // Send the URL to the frontend to display as an image
-        currentSignalQrUrl = `${SIGNAL_API_URL}/v1/qrcodelink?device_name=activity-tracker&t=${Date.now()}`;
-        console.log('[SIGNAL] Emitting QR image URL:', currentSignalQrUrl);
+        // Fetch the QR image and convert to base64 data URL
+        // This allows clients on other devices to see the QR code
+        const imageBuffer = await response.arrayBuffer();
+        const base64Image = Buffer.from(imageBuffer).toString('base64');
+        const contentType = response.headers.get('content-type') || 'image/png';
+        currentSignalQrUrl = `data:${contentType};base64,${base64Image}`;
+        console.log('[SIGNAL] Emitting QR image as base64 data URL');
         io.emit('signal-qr-image', currentSignalQrUrl);
 
         // Keep polling to check if linking completed
